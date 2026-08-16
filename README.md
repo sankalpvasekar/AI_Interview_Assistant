@@ -1,5 +1,9 @@
 # AI Resume-Based Interview Question & Answer Generator
 
+Video Demonstration :
+## 🎥 Project Demo
+[![Project Demo](https://img.youtube.com/vi/iTDws-yBzL8/maxresdefault.jpg)](https://www.youtube.com/watch?v=iTDws-yBzL8)
+
 Upload a resume, pick difficulty / type / experience level / question count,
 and get back personalized interview questions with ideal answers — generated
 by **Kimi (`kimi-k2.7-code:cloud`)** through **Ollama**, using role-based
