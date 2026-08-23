@@ -26,7 +26,6 @@ for _dir in (UPLOADS_DIR, OUTPUTS_DIR, TEMP_DIR):
 # file imports MODEL_NAME from this config instead of hardcoding it.
 MODEL_NAME = os.getenv("INTERVIEW_MODEL_NAME", "qwen2.5:7b-instruct")
 # Ollama host (default local daemon). Override with OLLAMA_HOST env var
-# if Ollama is running elsewhere (e.g. Docker, remote server).
 OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://localhost:11434")
 
 # Generation parameters
@@ -46,9 +45,11 @@ MAX_RESUME_CHARACTERS = 20000  # truncate very long resumes before prompting
 # Interview configuration options (used to populate Streamlit widgets)
 # ------------------------------------------------------------------
 DIFFICULTY_OPTIONS = ["Easy", "Medium", "Hard"]
-INTERVIEW_TYPE_OPTIONS = ["Technical", "HR", "Mixed"]
-EXPERIENCE_OPTIONS = ["Fresher", "1-3 Years", "3-5 Years", "Senior"]
-QUESTION_COUNT_OPTIONS = [5, 10, 15, "Custom"]
+INTERVIEW_TYPE_OPTIONS = ["Technical", "Behavioral",
+                          "HR", "Mixed", "Coding", "System Design"]
+EXPERIENCE_OPTIONS = ["Fresher", "0-1 Years",
+                      "1-3 Years", "3-5 Years", "5+ Years"]
+QUESTION_COUNT_OPTIONS = [5, 10, 15, 20, "Custom"]
 CUSTOM_QUESTION_MIN = 1
 CUSTOM_QUESTION_MAX = 30
 

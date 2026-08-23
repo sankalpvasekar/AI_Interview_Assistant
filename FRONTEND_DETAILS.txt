@@ -1,0 +1,589 @@
+================================================================================
+                    FRONTEND DESIGN DOCUMENTATION
+        AI Resume-Based Interview Question & Answer Generator
+        Dark Theme — Modern SaaS with Purple-Blue Accents
+================================================================================
+
+TABLE OF CONTENTS
+─────────────────
+1. Design Overview
+2. Design Tokens (Colors, Typography, Spacing)
+3. Layout & Structure
+4. Component Breakdown
+5. Page-by-Page Details
+6. Interactive Features
+7. File Structure
+
+
+================================================================================
+1. DESIGN OVERVIEW
+================================================================================
+
+The frontend is built with Streamlit and follows a modern dark SaaS aesthetic:
+
+  - Dark interface with purple-blue gradient accents
+  - Inter font family (400, 500, 600, 700, 800 weights)
+  - Emoji icons throughout (no external icon library)
+  - Primary gradient: #667eea → #764ba2 (purple-blue)
+  - Pink accent: #f093fb → #f5576c
+  - Blue/cyan accent: #4facfe → #00f2fe
+  - Green/teal accent: #43e97b → #38f9d7
+  - App background: #0f1117 (very dark blue-black)
+  - Card background: #1a1d2e (dark blue-gray)
+  - Card hover: #1f2336 (slightly lighter)
+  - Elevated surfaces: #252836 (medium dark)
+  - Primary text: #e4e7eb (light gray)
+  - Secondary text: #9ca3af (medium gray)
+  - Muted text: #6b7280 (dark gray)
+  - Card borders: #2d3148 (subtle dark border)
+  - QA card borders: #374151 (slightly lighter)
+  - Rounded corners (16px-24px)
+  - Soft shadows with dark opacity
+  - Generous spacing and padding
+  - Smooth hover transitions (0.25s ease)
+  - Centered, wide layout (1100px max-width)
+
+The overall aesthetic is modern, professional, and polished — suitable for
+a premium AI-powered interview preparation SaaS product with a dark theme.
+
+
+================================================================================
+2. DESIGN TOKENS
+================================================================================
+
+COLORS (Dark Theme):
+────────────────────
+  Primary Start:       #667eea (blue-purple)
+  Primary End:         #764ba2 (deep purple)
+  Pink Start:          #f093fb
+  Pink End:            #f5576c
+  Blue Start:          #4facfe
+  Blue End:            #00f2fe
+  Green Start:         #43e97b
+  Green End:           #38f9d7
+
+  App Background:      #0f1117 (very dark blue-black)
+  Card Background:     #1a1d2e (dark blue-gray)
+  Card Hover:          #1f2336 (slightly lighter)
+  Elevated Surface:    #252836 (medium dark)
+
+  Text Primary:        #e4e7eb (light gray)
+  Text Secondary:      #9ca3af (medium gray)
+  Text Muted:          #6b7280 (dark gray)
+
+  Card Border:         #2d3148 (subtle dark border)
+  QA Card Border:      #374151 (slightly lighter)
+  Subtle Border:       #1f2937 (very dark)
+
+  Success:             #16a34a (green)
+  Success BG:          #052e16 (very dark green)
+  Success Border:      #166534 (dark green)
+  Success Text:        #86efac (light green)
+
+  Error:               #ef4444 (red)
+  Error BG:            #450a0a (very dark red)
+  Error Border:        #991b1b (dark red)
+
+GRADIENTS:
+──────────
+  Primary Gradient:    135deg, #667eea → #764ba2
+  Pink Gradient:       135deg, #f093fb → #f5576c
+  Blue Gradient:       135deg, #4facfe → #00f2fe
+  Green Gradient:      135deg, #43e97b → #38f9d7
+  Hero Gradient:       135deg, #667eea → #764ba2 (same as primary)
+
+TYPOGRAPHY (Inter font):
+────────────────────────
+  Hero Title:          2.6rem / 1.15, weight 800, letter-spacing -0.02em
+  Section Title:       1.4rem / 1.5, weight 700
+  Question Text:       1.15rem / 1.5, weight 600
+  Body Text:           0.95rem / 1.7, weight 400
+  Label:               0.78rem / 1.5, weight 600
+  Small:               0.72rem / 1.3, weight 600, uppercase, letter-spacing 0.06em
+
+SPACING:
+────────
+  Card Padding:        2rem
+  Section Margin:      1.5rem
+  Gap (small):         0.5rem
+  Gap (medium):        1rem
+  Gap (large):         2rem
+  Max Width:           1100px (centered)
+
+BORDER RADIUS:
+──────────────
+  Small:               8px (nav links, small elements)
+  Medium:              12px (buttons, inputs)
+  Large:               16px (cards, badges)
+  XL:                  20px (section cards)
+  Hero:                24px (hero banner)
+  Full:                9999px (pills, rounded buttons)
+
+SHADOWS (Dark Theme):
+─────────────────────
+  Card Default:        0 4px 20px rgba(0, 0, 0, 0.3)
+  Card Hover:          0 8px 30px rgba(0, 0, 0, 0.4)
+  Feature Hover:       0 8px 30px rgba(102, 126, 234, 0.2)
+  QA Card Hover:       0 8px 35px rgba(102, 126, 234, 0.2)
+  Primary Button:      0 4px 15px rgba(102, 126, 234, 0.4)
+  Hero:                0 20px 60px rgba(102, 126, 234, 0.3)
+
+TRANSITIONS:
+────────────
+  Default:             all 0.25s ease
+  Fast:                all 0.2s ease
+  Slow:                all 0.3s ease
+
+
+================================================================================
+3. LAYOUT & STRUCTURE
+================================================================================
+
+LAYOUT MODE: Wide (Streamlit layout="wide")
+MAX WIDTH:   1100px (centered)
+BACKGROUND:  Solid dark (#0f1117)
+
+CONTENT STRUCTURE (top to bottom):
+  ┌──────────────────────────────────────────────────────────┐
+  │  NAV BAR (sticky, dark glass blur, brand + nav links)   │
+  ├──────────────────────────────────────────────────────────┤
+  │  STATUS PILL (centered, green dot, "AI Model Online")   │
+  ├──────────────────────────────────────────────────────────┤
+  │  HERO SECTION (gradient banner, 24px border-radius)     │
+  │    - Robot icon in glass box                             │
+  │    - "AI-Powered Interview Preparation" title            │
+  │    - Subtitle text                                       │
+  ├──────────────────────────────────────────────────────────┤
+  │  FEATURE CARDS (4-column grid, dark cards)               │
+  │    Resume Based | AI Questions | Voice Answers | Reports │
+  ├──────────────────────────────────────────────────────────┤
+  │  HOW IT WORKS (collapsible expander, 8-step stepper)    │
+  ├──────────────────────────────────────────────────────────┤
+  │  ─── divider ───                                         │
+  ├──────────────────────────────────────────────────────────┤
+  │  UPLOAD SECTION (centered dark card, pink icon badge)    │
+  ├──────────────────────────────────────────────────────────┤
+  │  ─── divider ───                                         │
+  ├──────────────────────────────────────────────────────────┤
+  │  CONFIG SECTION (centered dark card, blue icon badge)    │
+  ├──────────────────────────────────────────────────────────┤
+  │  START INTERVIEW BUTTON (centered, primary gradient)     │
+  ├──────────────────────────────────────────────────────────┤
+  │  ─── divider ───                                         │
+  ├──────────────────────────────────────────────────────────┤
+  │  INTERVIEW RESULTS (header with chips, progress)         │
+  │  ┌────────────────────────────────────────────────────┐  │
+  │  │  Q1 Card (dark, gradient top border, number badge) │  │
+  │  │  [Give Answer] [Show Answer] [Retry]               │  │
+  │  ├────────────────────────────────────────────────────┤  │
+  │  │  Q2 Card ...                                       │  │
+  │  └────────────────────────────────────────────────────┘  │
+  ├──────────────────────────────────────────────────────────┤
+  │  DOWNLOAD REPORT (centered dark card, green gradient)    │
+  └──────────────────────────────────────────────────────────┘
+
+
+================================================================================
+4. COMPONENT BREAKDOWN
+================================================================================
+
+4.1 NAVIGATION BAR
+──────────────────
+  - Sticky top (position: sticky, top: 0)
+  - Dark glass blur background (rgba(15, 17, 23, 0.85), blur(12px))
+  - Bottom border: 1px solid #1f2937
+  - Brand: "AI Interview Assistant" with gradient logo box
+  - Logo box: 36px, primary gradient, 10px radius, emoji icon
+  - Nav links: Home, Interview, Results, About
+  - Active link: primary color, light background (15% opacity)
+  - Hover: primary color, light background (10% opacity)
+  - User icon on right (emoji)
+
+4.2 STATUS PILL
+───────────────
+  - Centered wrapper
+  - Pill shape (9999px radius)
+  - Online: dark green background (rgba(22, 163, 74, 0.15)), light green text
+  - Offline: dark red background (rgba(239, 68, 68, 0.15)), light red text
+  - Loading: dark yellow background (rgba(234, 179, 8, 0.15)), light yellow text
+  - Pulsing dot (8px, matching status color with glow)
+  - Text: "AI Model Online" / "AI Model Offline"
+  - Font size: 0.78rem, weight 600
+
+4.3 HERO SECTION
+────────────────
+  - Full-width gradient (135deg, #667eea → #764ba2)
+  - 24px border-radius
+  - 3.5rem vertical padding, 2.5rem horizontal
+  - Centered text
+  - Decorative pseudo-elements (radial gradients, 7-10% opacity)
+  - Robot icon in glass box (72px, white 15% bg, blur(8px))
+  - Title: 2.6rem, weight 800, white, letter-spacing -0.02em
+  - Subtitle: 1.05rem, white 90% opacity, max-width 580px
+  - Shadow: 0 20px 60px rgba(102, 126, 234, 0.3)
+
+4.4 FEATURE CARDS
+─────────────────
+  - 4-column grid (Streamlit columns)
+  - Dark background (#1a1d2e)
+  - Border: 1px solid #2d3148
+  - 16px border-radius
+  - 1.5rem padding
+  - Centered content
+  - Icon: 52px, 14px radius, gradient background (color-specific, 20-25% opacity)
+  - Hover: darker background, lift (translateY(-3px)), shadow increase, border color change
+  - Title: 1rem, weight 700, light text
+  - Description: 0.85rem, secondary text color
+
+4.5 HOW IT WORKS STEPPER
+────────────────────────
+  - Collapsible expander (default closed)
+  - Horizontal stepper with 8 steps
+  - Connecting line (primary gradient, 30% opacity)
+  - Step number: 36px circle, primary gradient, white text
+  - Step label: 0.7rem, weight 600, secondary color
+  - Max width: 800px, centered
+
+4.6 SECTION CARDS (Upload, Config)
+──────────────────────────────────
+  - Dark background (#1a1d2e)
+  - Border: 1px solid #2d3148
+  - 20px border-radius
+  - 2rem padding
+  - Shadow: 0 4px 20px rgba(0, 0, 0, 0.3)
+  - Hover: darker background, shadow increase
+  - Centered header with icon badge, title, subtitle
+  - Icon badge: 64px circle, gradient background (color-specific, 25% opacity)
+
+4.7 UPLOAD DROP AREA
+────────────────────
+  - Full width inside section card
+  - Border: 2px dashed rgba(102, 126, 234, 0.3)
+  - 16px border-radius
+  - 2.5rem vertical padding
+  - Dark background (rgba(37, 40, 54, 0.5))
+  - Hover: border color change, light background (8% opacity)
+  - Large upload icon (2.5rem)
+  - Main text: "Drag & drop your resume here"
+  - Sub text: "or browse files"
+  - Format info: "Supported: PDF, DOCX — Max 10MB"
+
+4.8 METADATA CHIPS
+──────────────────
+  - Flex wrap layout
+  - Chip: primary tint background (rgba(102, 126, 234, 0.15))
+  - Primary color text
+  - Pill shape (9999px radius)
+  - Font size: 0.78rem, weight 600
+  - Border: 1px solid rgba(102, 126, 234, 0.2)
+
+4.9 PROGRESS BAR
+────────────────
+  - Header with label and stats
+  - Label: "Question progress"
+  - Stats: "✅ Answered: X" | "⏳ Remaining: Y"
+  - Streamlit progress bar with primary gradient fill
+  - Rounded (9999px radius)
+
+4.10 Q&A CARDS (Interview Questions)
+────────────────────────────────────
+  - Dark background (#1a1d2e)
+  - Border: 1px solid #374151
+  - 16px border-radius
+  - 1.8rem vertical padding, 2rem horizontal
+  - Shadow: 0 4px 20px rgba(0, 0, 0, 0.3)
+  - Hover: darker background, lift (translateY(-2px)), shadow increase
+  - Top border: 4px primary gradient (pseudo-element)
+  - Header: flex row with number badge and question text
+  - Number badge: 44px circle, primary gradient, white text, weight 700
+  - Question text: 1.15rem, weight 600, light text
+  - Action buttons: 3-column layout (Give Answer, Show Answer, Retry)
+
+4.11 ANSWER BOXES
+─────────────────
+  - Ideal Answer:
+    - Dark green background (#052e16)
+    - Green border (#166534)
+    - 14px border-radius
+    - Light green text (#86efac)
+    - Label: "✓ Ideal Answer" (green, uppercase)
+
+  - User Answer:
+    - Blue-purple gradient background (rgba(37, 99, 235, 0.15) → rgba(147, 51, 234, 0.15))
+    - Blue border (rgba(96, 165, 250, 0.3))
+    - 14px border-radius
+    - Light blue text (#bfdbfe)
+    - Label: "📝 Your Answer" (blue, uppercase)
+
+  - Empty Placeholder:
+    - Dark background (rgba(37, 40, 54, 0.5))
+    - Dashed border (#374151)
+    - 14px border-radius
+    - Centered italic text (muted color)
+    - Text: "Click 'Give Answer' to record your response..."
+
+4.12 BUTTONS
+────────────
+  - Default:
+    - Dark background (#252836)
+    - Border: 1px solid #374151
+    - 12px border-radius
+    - Light text
+    - Shadow: 0 1px 4px rgba(0,0,0,0.3)
+    - Hover: primary border, primary text, shadow increase, lift
+
+  - Primary:
+    - Primary gradient background
+    - White text
+    - No border
+    - Shadow: 0 4px 15px rgba(102, 126, 234, 0.4)
+    - Hover: shadow increase, opacity 0.95
+
+  - Download:
+    - Green gradient background (#43e97b → #38f9d7)
+    - White text
+    - 14px border-radius
+    - Shadow: 0 4px 15px rgba(67, 233, 123, 0.3)
+    - Hover: shadow increase, lift
+
+4.13 FORM CONTROLS
+──────────────────
+  - Selectbox:
+    - 12px border-radius
+    - Border: #374151
+    - Dark background (#252836)
+    - Light text
+    - Focus: primary border, shadow ring (20% opacity)
+
+  - Slider:
+    - Accent color: primary start (#667eea)
+
+  - File Uploader:
+    - Dark background (rgba(37, 40, 54, 0.5))
+    - Dashed border (2px, rgba(102, 126, 234, 0.3))
+    - 16px border-radius
+    - Hover: border color change
+
+4.14 LOADING CARD
+─────────────────
+  - Dark background (#1a1d2e)
+  - Border: 1px solid #2d3148
+  - 20px border-radius
+  - 2.5rem padding
+  - Centered text
+  - Shadow: 0 10px 40px rgba(0, 0, 0, 0.4)
+  - Max width: 550px
+  - Icon circle: 64px, primary gradient, centered
+  - Title: 1.4rem, weight 700, light text
+  - Subtitle: 0.92rem, secondary color
+  - Stage stepper: 5 stages with connecting line
+  - Stage dots: 36px circles
+    - Active: primary gradient, white content, shadow
+    - Done: primary color, white checkmark
+    - Pending: dark bg, border, secondary content
+  - Stage labels: 0.65rem, weight 600
+
+4.15 REPORT DOWNLOAD CARD
+─────────────────────────
+  - Dark background (#1a1d2e)
+  - Border: 1px solid #2d3148
+  - 20px border-radius
+  - 2rem padding
+  - Centered text
+  - Shadow: 0 4px 20px rgba(0, 0, 0, 0.3)
+  - Max width: 500px
+  - Download icon (2rem)
+  - Title: 1.25rem, weight 700, light text
+  - Description: 0.9rem, secondary color
+  - Download button (green gradient, full width)
+
+
+================================================================================
+5. PAGE-BY-PAGE DETAILS
+================================================================================
+
+5.1 HOME PAGE (home.py)
+────────────────────────
+  - Nav bar (sticky, dark glass blur)
+  - Status pill (centered, green/red dot)
+  - Hero section (gradient, robot icon, title, subtitle)
+  - 4-column feature cards (dark cards, Resume Based, AI Questions, Voice Answers, Smart Reports)
+  - How It Works expander (8-step stepper)
+  - Model status indicator (online/offline/loading)
+
+5.2 UPLOAD SECTION (upload.py)
+──────────────────────────────
+  - Centered dark card (max-width 650px)
+  - Pink gradient icon badge (📄)
+  - Title: "Upload Your Resume"
+  - Subtitle: "Upload your resume to generate personalized interview questions."
+  - File uploader (PDF/DOCX)
+  - Drop area visual (dashed border, upload icon)
+  - Success/error messages
+  - Expandable resume text preview
+
+5.3 CONFIG SECTION (interview.py)
+─────────────────────────────────
+  - Centered dark card (max-width 750px)
+  - Blue gradient icon badge (⚙️)
+  - Title: "Configure Your Interview"
+  - Subtitle: "Tailor the AI parameters to match your target role and expertise."
+  - 2-column grid layout:
+    - Left: Difficulty, Experience Level
+    - Right: Interview Type, Number of Questions
+  - Dropdowns:
+    - Difficulty: Easy, Medium, Hard
+    - Experience: Fresher, 0-1 Years, 1-3 Years, 3-5 Years, 5+ Years
+    - Interview Type: Technical, Behavioral, HR, Mixed, Coding, System Design
+    - Question Count: 5, 10, 15, 20, Custom
+  - Custom slider (1-30 questions) if "Custom" selected
+
+5.4 START INTERVIEW BUTTON
+──────────────────────────
+  - Centered in 3-column layout (1:2:1 ratio)
+  - Primary button type
+  - Label: "🚀  Start AI Interview"
+  - Full width in center column
+  - Disabled until resume uploaded
+  - Primary gradient background
+
+5.5 INTERVIEW RESULTS (result.py)
+─────────────────────────────────
+  - Header:
+    - Title: "Your AI Interview" (light text)
+    - Subtitle: "{N} personalized questions generated from your profile" (secondary text)
+    - Metadata chips: Interview Type | Difficulty | Experience | N Questions
+
+  - Progress header:
+    - Label: "Question progress"
+    - Stats: "✅ Answered: X" | "⏳ Remaining: Y"
+    - Progress bar (primary gradient)
+
+  - Per-question cards:
+    - Dark background with gradient top border (4px, primary gradient)
+    - Number badge (44px circle, primary gradient)
+    - Question text (1.15rem, weight 600, light text)
+    - 3 action buttons:
+      - "🎤  Give Answer" / "Stop Recording"
+      - "👁  Show Answer" / "Hide Answer"
+      - "↻  Retry" (disabled until answer recorded)
+    - Microphone recording area (if active)
+    - Ideal answer (dark green box, if shown)
+    - User answer (blue-purple box, if recorded)
+    - Empty placeholder (if no answer)
+
+  - Download report section:
+    - Centered dark card (max-width 500px)
+    - Download icon (📥)
+    - Title: "Interview Report"
+    - Description
+    - Download button (green gradient, full width)
+
+5.6 MICROPHONE (microphone.py)
+──────────────────────────────
+  - Streamlit audio_input widget
+  - Transcribe button
+  - Falls back to text area if speech recognition unavailable
+  - Uses SpeechRecognition library (Google API)
+  - Per-question state management
+
+5.7 LOADING (animation.py)
+──────────────────────────
+  - Dark card with shadow
+  - Gradient circle icon (64px, primary gradient)
+  - Title: "Preparing Your Interview"
+  - Subtitle: "The AI is analyzing your resume..."
+  - 5-stage progress stepper:
+    1. Reading Resume (📄)
+    2. Analyzing Skills (🤖)
+    3. Generating Questions (🧠)
+    4. Personalizing (🎯)
+    5. Ready (✅)
+  - Connecting line (horizontal)
+  - Stage dots (36px circles)
+  - Stage labels (0.65rem)
+  - Progress bar (Streamlit native)
+  - Final state: dark green "Interview Ready!" card with light green text
+
+
+================================================================================
+6. INTERACTIVE FEATURES
+================================================================================
+
+6.1 SHOW / HIDE ANSWER
+  - Click "Show Answer" to reveal AI ideal answer
+  - Button toggles to "Hide Answer"
+  - Answer appears in dark green box with "✓ Ideal Answer" label
+  - Smooth reveal (no animation, just display toggle)
+
+6.2 GIVE ANSWER (VOICE)
+  - Click "Give Answer" to activate microphone
+  - Button toggles to "Stop Recording"
+  - Shows audio_input widget + Transcribe button
+  - Transcribed text appears in blue-purple box with "📝 Your Answer" label
+  - Fallback: text area if speech recognition unavailable
+
+6.3 RETRY
+  - Click "Retry" to clear recorded answer
+  - Disabled until user has recorded an answer
+  - Resets microphone state
+  - Clears user answer from session state
+
+6.4 DOWNLOAD REPORT
+  - Green gradient button
+  - Generates .txt report with all Q&A
+  - Includes ideal answers, user answers, metadata
+  - File name: interview_report_YYYYMMDD_HHMMSS.txt
+
+6.5 MODEL STATUS
+  - Real-time check of Ollama model availability
+  - Green pill with pulsing dot if online
+  - Red pill if offline
+  - Yellow pill if loading
+  - Helpful error message with setup instructions
+
+
+================================================================================
+7. FILE STRUCTURE
+================================================================================
+
+  frontend/
+  ├── __init__.py          # Package marker
+  ├── styles.py            # All CSS (dark SaaS theme, gradients, shadows)
+  ├── home.py              # Nav bar, status pill, hero, feature cards, how-it-works
+  ├── upload.py            # Resume upload card with pink icon badge
+  ├── interview.py         # Config form with blue icon badge, 2-column layout
+  ├── result.py            # Interactive Q&A cards with actions, progress, download
+  ├── microphone.py        # Speech-to-text (audio_input + SpeechRecognition)
+  └── animation.py         # Loading stepper with progress bar
+
+  app.py                   # Main entry point (wide layout, collapsed sidebar)
+  config.py                # App metadata and dropdown options
+  FRONTEND_DETAILS.txt     # This file
+
+  KEY DESIGN TOKENS SUMMARY:
+  ──────────────────────────
+  Primary Gradient:    135deg, #667eea → #764ba2
+  Pink Gradient:       135deg, #f093fb → #f5576c
+  Blue Gradient:       135deg, #4facfe → #00f2fe
+  Green Gradient:      135deg, #43e97b → #38f9d7
+  App Background:      #0f1117 (very dark blue-black)
+  Card Background:     #1a1d2e (dark blue-gray)
+  Card Hover:          #1f2336 (slightly lighter)
+  Elevated Surface:    #252836 (medium dark)
+  Text Primary:        #e4e7eb (light gray)
+  Text Secondary:      #9ca3af (medium gray)
+  Text Muted:          #6b7280 (dark gray)
+  Card Border:         #2d3148 (subtle dark border)
+  QA Border:           #374151 (slightly lighter)
+  Font:                Inter (400, 500, 600, 700, 800)
+  Border Radius:       16px (cards), 20px (section cards), 24px (hero), 9999px (pills)
+  Card Shadow:         0 4px 20px rgba(0, 0, 0, 0.3)
+  Hover Shadow:        0 8px 30px rgba(0, 0, 0, 0.4)
+  Primary Shadow:      0 4px 15px rgba(102, 126, 234, 0.4)
+  Max Width:           1100px
+  Transition:          all 0.25s ease
+
+================================================================================
+                          END OF DOCUMENTATION
+================================================================================

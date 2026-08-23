@@ -1,14 +1,11 @@
 """
 backend/model.py
-Handles the actual connection to Ollama and the call to the Kimi model
-(kimi-k2.7-code:cloud by default, configurable via config.py / .env).
-
-This is the ONLY file that should ever import `ollama` — every other
-module talks to this file, not to Ollama directly. That keeps a future
-provider swap (e.g. back to a local-only model, or a different cloud
-model) to a single-file change.
+Handles the actual connection to Ollama and model calls.
+Automatically attempts to start `ollama serve` daemon if offline.
 """
 
+import subprocess
+import time
 import ollama
 
 import config
@@ -19,25 +16,33 @@ class ModelError(Exception):
     pass
 
 
+def _ensure_ollama_running() -> None:
+    """Attempts to auto-launch 'ollama serve' in background if not reachable."""
+    try:
+        client = ollama.Client(host=config.OLLAMA_HOST)
+        client.list()
+    except Exception:
+        try:
+            subprocess.Popen(
+                ["ollama", "serve"],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                creationflags=subprocess.CREATE_NO_WINDOW if hasattr(subprocess, "CREATE_NO_WINDOW") else 0,
+            )
+            time.sleep(2.5)
+        except Exception:
+            pass
+
+
 def _get_client() -> ollama.Client:
-    """
-    Build an Ollama client pointed at the configured host. Using an
-    explicit Client (rather than the module-level default) makes the
-    host configurable without env-var surprises.
-    """
     return ollama.Client(host=config.OLLAMA_HOST)
 
 
 def call_model(system_prompt: str, user_prompt: str) -> str:
     """
-    Send a single chat completion request to the configured Kimi model
-    via Ollama and return the raw text response.
-
-    Works with both local Ollama models and Ollama's hosted "cloud"
-    models (e.g. tags ending in ':cloud') as long as `ollama pull
-    <model>` / cloud auth has already been set up on this machine —
-    the client call itself is identical either way.
+    Send a single chat completion request to the configured model via Ollama.
     """
+    _ensure_ollama_running()
     client = _get_client()
 
     try:
@@ -54,16 +59,31 @@ def call_model(system_prompt: str, user_prompt: str) -> str:
             },
         )
     except ollama.ResponseError as exc:
-        # Common case: model not pulled locally yet.
         raise ModelError(
             f"Ollama returned an error calling '{config.MODEL_NAME}': {exc}. "
             f"If this model isn't pulled yet, run: ollama pull {config.MODEL_NAME}"
         ) from exc
     except Exception as exc:
-        raise ModelError(
-            f"Could not reach Ollama at {config.OLLAMA_HOST}. Is the Ollama "
-            f"daemon running? Original error: {exc}"
-        ) from exc
+        # Try running process once more
+        _ensure_ollama_running()
+        try:
+            response = client.chat(
+                model=config.MODEL_NAME,
+                messages=[
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_prompt},
+                ],
+                options={
+                    "temperature": config.MODEL_TEMPERATURE,
+                    "top_p": config.MODEL_TOP_P,
+                    "num_ctx": config.MODEL_NUM_CTX,
+                },
+            )
+        except Exception as retry_exc:
+            raise ModelError(
+                f"Could not reach Ollama at {config.OLLAMA_HOST}. Is the Ollama "
+                f"daemon running? Original error: {retry_exc}"
+            ) from retry_exc
 
     content = (response or {}).get("message", {}).get("content", "").strip()
 
@@ -75,14 +95,25 @@ def call_model(system_prompt: str, user_prompt: str) -> str:
 
 def check_model_available() -> bool:
     """
-    Best-effort check that the configured model is visible to this
-    Ollama instance. Useful for a startup health check / sidebar
-    status indicator in the Streamlit app.
+    Best-effort check that the configured model is visible to this Ollama instance.
     """
     try:
         client = _get_client()
         models_response = client.list()
-        available_names = {m.get("model") or m.get("name") for m in models_response.get("models", [])}
+        available_names = {
+            m.get("model") or m.get("name")
+            for m in models_response.get("models", [])
+        }
         return config.MODEL_NAME in available_names
     except Exception:
-        return False
+        _ensure_ollama_running()
+        try:
+            client = _get_client()
+            models_response = client.list()
+            available_names = {
+                m.get("model") or m.get("name")
+                for m in models_response.get("models", [])
+            }
+            return config.MODEL_NAME in available_names
+        except Exception:
+            return False
